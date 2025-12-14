@@ -14,6 +14,15 @@ function HomePage() {
                 <div className="products-grid">
 
                     {products.map((product) => {
+
+                        fetch('http://localhost:3000/api/products')
+                            .then((response) => {
+                                return response.json()
+                            }).then((data) => {
+                                console.log(data);
+                            });
+
+
                         return (
                             <div key={product.id} className="product-container">
                                 <div className="product-image-container">

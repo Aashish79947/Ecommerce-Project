@@ -1,9 +1,18 @@
 import axios from 'axios'
+import { useEffect, useState } from 'react'
 import Header from '../components/Header'
-import { products } from '../../starting-code/data/products'
 import './HomePage.css'
 
 function HomePage() {
+   const [products, setProducts] = useState([]);
+
+    useEffect(() =>{
+        axios.get('http://localhost:3000/api/products')
+        .then((response) => {
+            setProducts(response.data);
+        });
+    },[])
+    
 
     return (
         <>
@@ -15,13 +24,6 @@ function HomePage() {
                 <div className="products-grid">
 
                     {products.map((product) => {
-
-                        axios.get('http://localhost:3000/api/products')
-                            .then((response) => {
-                              console.log(response.data)
-                            });
-
-
                         return (
                             <div key={product.id} className="product-container">
                                 <div className="product-image-container">

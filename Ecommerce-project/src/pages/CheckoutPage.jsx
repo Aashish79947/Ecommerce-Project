@@ -1,11 +1,21 @@
-import './checkout-header.css'
+import dayjs from 'dayjs'
 import { formatMoney } from '../utils/money'
+import './checkout-header.css'
+import axios from 'axios'
+import { useState, useEffect } from 'react'
 import './CheckoutPage.css'
 import { Link } from 'react-router'
 
 
 
 function CheckoutPage({ cart }) {
+    const [deliveryOptions, setDeliveryOptions] = useState([]);
+    useEffect(() => {
+        axios.get('/api/delivery-options?expand=estimatedDeliveryTime')
+            .then((response) => {
+                setDeliveryOptions(response.data)
+            })
+    }, [])
 
 
     return (
@@ -38,12 +48,15 @@ function CheckoutPage({ cart }) {
                 <div className="checkout-grid">
                     <div className="order-summary">
 
-                        {cart.map((CartItem) => {
+                        { deliveryOptions.length > 0 && cart.map((CartItem) => {
+                            const selectDeliveryOption = deliveryOptions.find((deliveryOption)=>{
+                                return ( deliveryOption.id === CartItem.deliveryOptionId );
+                            })
 
                             return (
                                 <div key={CartItem.productId} className="cart-item-container">
                                     <div className="delivery-date">
-                                        Delivery date: Tuesday, June 21
+                                        Delivery date: {dayjs(selectDeliveryOption.estimatedDeliveryTimeMs).format('dddd,MMMM D')}
                                     </div>
 
                                     <div className="cart-item-details-grid">
@@ -74,45 +87,31 @@ function CheckoutPage({ cart }) {
                                             <div className="delivery-options-title">
                                                 Choose a delivery option:
                                             </div>
-                                            <div className="delivery-option">
-                                                <input type="radio" checked
-                                                    className="delivery-option-input"
-                                                    name="delivery-option-1" />
-                                                <div>
-                                                    <div className="delivery-option-date">
-                                                        Tuesday, June 21
+
+                                            {deliveryOptions.map((deliveryOption) => {
+                                                let priceString =  'FREE Shipping';
+
+                                                if (deliveryOption.priceCents > 0){
+                                                    priceString = `${formatMoney(deliveryOption.priceCents)} - Shipping`;
+                                                }
+                                                return (
+                                                    <div key= {deliveryOption.id} className="delivery-option">
+                                                        <input type="radio" checked = {deliveryOption.id === CartItem.deliveryOptionId}
+                                                            className="delivery-option-input"
+                                                            name={`delivery-option-${deliveryOption.id}`} />
+                                                        <div>
+                                                            <div className="delivery-option-date">
+                                                                {dayjs(deliveryOption.estimatedDeliveryTimeMs).format('dddd,MMMM D')}
+                                                                
+                                                            </div>
+                                                            <div className="delivery-option-price">
+                                                                {priceString}
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                    <div className="delivery-option-price">
-                                                        FREE Shipping
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div className="delivery-option">
-                                                <input type="radio"
-                                                    className="delivery-option-input"
-                                                    name="delivery-option-1" />
-                                                <div>
-                                                    <div className="delivery-option-date">
-                                                        Wednesday, June 15
-                                                    </div>
-                                                    <div className="delivery-option-price">
-                                                        $4.99 - Shipping
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div className="delivery-option">
-                                                <input type="radio"
-                                                    className="delivery-option-input"
-                                                    name="delivery-option-1" />
-                                                <div>
-                                                    <div className="delivery-option-date">
-                                                        Monday, June 13
-                                                    </div>
-                                                    <div className="delivery-option-price">
-                                                        $9.99 - Shipping
-                                                    </div>
-                                                </div>
-                                            </div>
+                                                );
+                                            })}
+                                            
                                         </div>
                                     </div>
                                 </div>

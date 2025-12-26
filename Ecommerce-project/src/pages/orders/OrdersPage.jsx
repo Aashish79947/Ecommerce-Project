@@ -1,11 +1,10 @@
 import './OrdersPage.css'
 import axios from 'axios'
 import { useState, useEffect } from 'react'
-import Header from '../components/Header'
+import Header from '../../components/Header'
 import { Link } from 'react-router'
 import dayjs from 'dayjs'
-import { formatMoney } from '../utils/money'
-
+import { formatMoney } from '../../utils/money'
 import { Fragment } from 'react'
 
 
